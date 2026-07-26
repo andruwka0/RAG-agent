@@ -63,7 +63,7 @@ class PDFParser:
         text = text.strip()
         return text
 
-    def _detect_headers(self, page, min_font_size: float = 11, max_header_len: int = 120) -> list[str]:
+    def _detect_headers(self, page, min_font_size: float = 12.5, max_header_len: int = 120) -> list[str]:
         """"Обнаруживает заголовки по размеру шрифта."""
         page_dict = page.get_text("dict")
         headers = []
@@ -98,3 +98,10 @@ class PDFParser:
                     if cleaned_header:
                         headers.append(cleaned_header)
         return headers
+
+
+"""тут нужно переделать логику с пониманием заголовка, сделать не 3 из 3, а 2 из 3 например или вывести 
+какой-то еще призрак, например bold что кстати уже есть хи хи хи ха
+
+также хочу сам разобраться, почему и как работает"""
+
