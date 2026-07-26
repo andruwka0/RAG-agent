@@ -37,8 +37,9 @@ class PDFParser:
         """Извлекает текст и метаданные одной страницы."""
         page_number = page.number + 1
         page_text = page.get_text("text")
+        headers = self._detect_headers(page)
         metadata = {"width": page.rect.width, "height": page.rect.height, "rotation": page.rotation}
-        parsed_page = ParsedPage(page_number=page_number, text=page_text, metadata=metadata)
+        parsed_page = ParsedPage(page_number=page_number, text=page_text, headers=headers, metadata=metadata)
         return parsed_page
 
 
