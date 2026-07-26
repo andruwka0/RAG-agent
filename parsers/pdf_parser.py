@@ -62,7 +62,38 @@ class PDFParser:
         text = text.strip()
         return text
 
+    def _detect_headers(self, page, min_font_size: float = 11, max_header_len: int = 120) -> list[str]:
+        """"Обнаруживает заголовки по размеру шрифта."""
+        page_dict = page.get_text("dict")
+        headers = []
 
+        for block in page_dict.get("blocks", []):
+            if block.get("type") != 0:
+                continue
 
-    def _detect_headers(self, page) -> list[str]:
-        """Обнаруживает заголовки по размеру шрифта."""
+            for line in block.get("lines", []):
+                line_text = "".join(span.get("text", "") for span in line.get("spans", [])).strip()
+
+                if not line_text:
+                    continue
+
+                first_span = line["spans"][0]
+                font_size = first_span.get("size", 0)
+                font_name = first_span.get("font", "").lower()
+                flags = first_span.get("flags", 0)
+
+                is_bold = bool(flags & 2 ** 4) or "bold" in font_name
+
+                # Детекция:
+                # 1. Шрифт крупнее обычного ИЛИ шрифт нормального размера, но жирный
+                # 2. Длина строки разумная для заголовка
+                # 3. Не заканчивается точкой (типичное свойство заголовков)
+                is_header_style = (font_size >= min_font_size) or is_bold
+                is_valid_length = len(line_text) <= max_header_len
+                does_not_end_with_dot = not line_text.endswith(".")
+
+                if is_header_style and is_valid_length and does_not_end_with_dot:
+                    cleaned_header = self._clean_text(line_text)
+                    if cleaned_header:
+                        headers.append(cleaned_header)
+        return headers
